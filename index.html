@@ -699,6 +699,91 @@
     border: 1px solid var(--border);
     font-size: 11px;
   }
+
+  /* --- MOBILE RESPONSIVE --- */
+  @media (max-width: 1024px) {
+    .slide { padding: 48px 32px; }
+    .title-slide h1 { font-size: 56px; }
+    .slide h2 { font-size: 36px; }
+    .solution-core h2 { font-size: 40px; }
+    .closing-slide h2 { font-size: 44px; }
+    .pipeline { flex-wrap: wrap; justify-content: center; gap: 24px; }
+    .phase::after { display: none; }
+    .phase { flex: 0 0 calc(50% - 12px); }
+    .agents-row { flex-wrap: wrap; justify-content: center; }
+    .arrow-between { display: none; }
+    .agent-card { flex: 0 0 calc(50% - 12px); min-width: 200px; }
+    .channels { flex-wrap: wrap; }
+    .channel-card { flex: 1 1 280px; }
+  }
+
+  @media (max-width: 768px) {
+    body { overflow-y: auto; overflow-x: hidden; }
+    .slide {
+      padding: 32px 20px 100px;
+      position: relative;
+      min-height: 100vh;
+      min-height: 100dvh;
+      justify-content: flex-start;
+      padding-top: 60px;
+      overflow-y: auto;
+    }
+    .title-slide { justify-content: center; padding-top: 32px; }
+    .closing-slide { justify-content: center; padding-top: 32px; }
+    .logo-mark { width: 60px; height: 60px; border-radius: 16px; font-size: 28px; }
+    .title-slide h1 { font-size: 40px; letter-spacing: -1px; }
+    .tagline { font-size: 18px; }
+    .section-label { font-size: 11px; letter-spacing: 2px; }
+    .slide h2 { font-size: 28px; }
+    .solution-core h2 { font-size: 30px; }
+    .closing-slide h2 { font-size: 34px; }
+    .solution-sub { font-size: 16px; }
+    .closing-sub { font-size: 16px; }
+    .problem-slide { gap: 28px; }
+    .pain-point { padding: 16px; gap: 12px; }
+    .pain-point p { font-size: 15px; }
+    .solution-slide { gap: 36px; }
+    .call-demo { flex-direction: column; padding: 24px; gap: 20px; text-align: center; }
+    .call-transcript { text-align: center; }
+    .call-transcript .speech { font-size: 16px; }
+    .call-transcript .speech br { display: none; }
+    .pipeline-slide { gap: 32px; }
+    .pipeline { flex-direction: column; align-items: center; gap: 20px; }
+    .phase { flex: none; width: 100%; max-width: 280px; }
+    .phase-dot { width: 48px; height: 48px; font-size: 18px; }
+    .pipeline-note { font-size: 12px; text-align: center; padding: 10px 16px; }
+    .arch-slide { gap: 28px; }
+    .arch-grid { grid-template-columns: 1fr; gap: 12px; }
+    .arch-card { padding: 20px; }
+    .arch-card h3 { font-size: 15px; }
+    .arch-card p { font-size: 13px; }
+    .dev-slide { gap: 28px; }
+    .agents-row { flex-direction: column; align-items: center; gap: 12px; }
+    .agent-card { flex: none; width: 100%; max-width: 320px; padding: 24px; }
+    .agent-icon { width: 48px; height: 48px; font-size: 20px; }
+    .channel-slide { gap: 28px; }
+    .channels { flex-direction: column; gap: 16px; }
+    .channel-card { padding: 24px; }
+    .principles-slide { gap: 28px; }
+    .principle { padding: 16px; gap: 14px; }
+    .principle-text { font-size: 14px; }
+    .closing-cta { flex-direction: column; align-items: center; }
+    .cta-btn { width: 100%; max-width: 260px; text-align: center; }
+    .nav { bottom: 16px; padding: 8px 14px; gap: 8px; }
+    .nav-dot { width: 6px; height: 6px; }
+    .nav-dot.active { width: 18px; }
+    .slide-counter { font-size: 11px; }
+    .key-hint { display: none; }
+  }
+
+  @media (max-width: 380px) {
+    .slide { padding: 24px 16px 90px; padding-top: 48px; }
+    .title-slide h1 { font-size: 32px; }
+    .slide h2 { font-size: 24px; }
+    .solution-core h2 { font-size: 26px; }
+    .closing-slide h2 { font-size: 28px; }
+    .tagline { font-size: 16px; }
+  }
 </style>
 </head>
 <body>
@@ -979,6 +1064,22 @@
   dots.forEach(dot => {
     dot.addEventListener('click', () => goTo(parseInt(dot.dataset.nav)));
   });
+
+  // Touch swipe support
+  let touchStartX = 0;
+  let touchStartY = 0;
+  document.addEventListener('touchstart', e => {
+    touchStartX = e.changedTouches[0].screenX;
+    touchStartY = e.changedTouches[0].screenY;
+  }, { passive: true });
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].screenX - touchStartX;
+    const dy = e.changedTouches[0].screenY - touchStartY;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+      if (dx < 0) goTo(current + 1);
+      else goTo(current - 1);
+    }
+  }, { passive: true });
 </script>
 
 </body>
