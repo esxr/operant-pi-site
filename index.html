@@ -1,0 +1,985 @@
+<!-- #core -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operant</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #0a0a0b;
+    --surface: #141416;
+    --surface-2: #1c1c20;
+    --border: #2a2a30;
+    --red: #ff3b30;
+    --red-glow: #ff3b3040;
+    --red-dim: #ff3b3018;
+    --text: #f5f5f7;
+    --text-secondary: #8e8e93;
+    --text-dim: #636366;
+    --accent: #ff6b5a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 80px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    pointer-events: none;
+  }
+
+  .slide.active {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: all;
+  }
+
+  .slide.exit {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+
+  /* --- SLIDE 1: TITLE --- */
+  .title-slide {
+    text-align: center;
+    gap: 32px;
+  }
+
+  .logo-mark {
+    width: 80px;
+    height: 80px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--red), #ff6b5a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    font-weight: 800;
+    box-shadow: 0 0 60px var(--red-glow), 0 0 120px var(--red-glow);
+    animation: pulse 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 60px var(--red-glow), 0 0 120px var(--red-glow); }
+    50% { box-shadow: 0 0 80px var(--red-glow), 0 0 160px var(--red-glow); }
+  }
+
+  .title-slide h1 {
+    font-size: 72px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    background: linear-gradient(135deg, var(--text) 0%, var(--text-secondary) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .tagline {
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    max-width: 600px;
+    line-height: 1.5;
+  }
+
+  .tagline strong {
+    color: var(--red);
+    font-weight: 600;
+    -webkit-text-fill-color: unset;
+  }
+
+  /* --- SLIDE 2: PROBLEM --- */
+  .problem-slide {
+    text-align: left;
+    align-items: flex-start;
+    max-width: 900px;
+    margin: 0 auto;
+    gap: 48px;
+  }
+
+  .section-label {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+
+  .slide h2 {
+    font-size: 48px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    line-height: 1.15;
+  }
+
+  .pain-points {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+  }
+
+  .pain-point {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px 24px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .pain-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .pain-point p {
+    font-size: 17px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .pain-point strong {
+    color: var(--text);
+  }
+
+  /* --- SLIDE 3: SOLUTION --- */
+  .solution-slide {
+    text-align: center;
+    gap: 56px;
+  }
+
+  .solution-core {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .solution-core h2 {
+    font-size: 52px;
+    text-align: center;
+  }
+
+  .solution-sub {
+    font-size: 20px;
+    color: var(--text-secondary);
+    max-width: 640px;
+    line-height: 1.6;
+  }
+
+  .call-demo {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    padding: 32px 48px;
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .phone-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--red), var(--accent));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    box-shadow: 0 0 40px var(--red-glow);
+    animation: ring 2s ease-in-out infinite;
+  }
+
+  @keyframes ring {
+    0%, 100% { transform: rotate(0deg); }
+    10% { transform: rotate(12deg); }
+    20% { transform: rotate(-10deg); }
+    30% { transform: rotate(8deg); }
+    40% { transform: rotate(0deg); }
+  }
+
+  .call-transcript {
+    text-align: left;
+  }
+
+  .call-transcript .speaker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--red);
+    margin-bottom: 4px;
+  }
+
+  .call-transcript .speech {
+    font-size: 18px;
+    color: var(--text);
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  /* --- SLIDE 4: PIPELINE --- */
+  .pipeline-slide {
+    gap: 48px;
+  }
+
+  .pipeline {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    width: 100%;
+    max-width: 1100px;
+  }
+
+  .phase {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+    text-align: center;
+  }
+
+  .phase::after {
+    content: '';
+    position: absolute;
+    top: 28px;
+    right: -50%;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--red) 0%, var(--border) 100%);
+  }
+
+  .phase:last-child::after { display: none; }
+
+  .phase-dot {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    position: relative;
+    z-index: 1;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    transition: all 0.3s ease;
+  }
+
+  .phase:hover .phase-dot {
+    border-color: var(--red);
+    box-shadow: 0 0 30px var(--red-glow);
+  }
+
+  .phase-label {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .phase-desc {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.5;
+    max-width: 160px;
+  }
+
+  .pipeline-note {
+    font-size: 14px;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    padding: 12px 24px;
+    border-radius: 8px;
+    background: var(--red-dim);
+    border: 1px solid var(--red-glow);
+  }
+
+  /* --- SLIDE 5: ARCHITECTURE --- */
+  .arch-slide {
+    gap: 48px;
+    align-items: flex-start;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .arch-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    width: 100%;
+  }
+
+  .arch-card {
+    padding: 28px;
+    border-radius: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: border-color 0.3s ease;
+  }
+
+  .arch-card:hover {
+    border-color: var(--red);
+  }
+
+  .arch-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .arch-card-icon {
+    font-size: 20px;
+  }
+
+  .arch-card h3 {
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .arch-card p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .arch-card code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    background: var(--surface-2);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  /* --- SLIDE 6: DEV METHOD --- */
+  .dev-slide {
+    gap: 48px;
+  }
+
+  .agents-row {
+    display: flex;
+    gap: 24px;
+    width: 100%;
+    max-width: 1000px;
+  }
+
+  .agent-card {
+    flex: 1;
+    padding: 32px;
+    border-radius: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+    transition: all 0.3s ease;
+  }
+
+  .agent-card:hover {
+    border-color: var(--red);
+    transform: translateY(-4px);
+  }
+
+  .agent-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+  }
+
+  .agent-card h3 {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .agent-card p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .arrow-between {
+    display: flex;
+    align-items: center;
+    font-size: 24px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+  }
+
+  /* --- SLIDE 7: MULTI-CHANNEL --- */
+  .channel-slide {
+    gap: 48px;
+  }
+
+  .channels {
+    display: flex;
+    gap: 32px;
+    width: 100%;
+    max-width: 900px;
+  }
+
+  .channel-card {
+    flex: 1;
+    padding: 36px;
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    transition: all 0.3s ease;
+  }
+
+  .channel-card:hover {
+    border-color: var(--red);
+  }
+
+  .channel-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .channel-icon {
+    font-size: 32px;
+  }
+
+  .channel-card h3 {
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .channel-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+  }
+
+  .stat-label {
+    color: var(--text-dim);
+  }
+
+  .stat-value {
+    color: var(--text);
+    font-weight: 500;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+
+  .stat-value.good {
+    color: #30d158;
+  }
+
+  .channel-card .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 6px;
+    width: fit-content;
+  }
+
+  .badge.live {
+    background: #30d15820;
+    color: #30d158;
+    border: 1px solid #30d15840;
+  }
+
+  .badge.next {
+    background: var(--red-dim);
+    color: var(--red);
+    border: 1px solid var(--red-glow);
+  }
+
+  /* --- SLIDE 8: PRINCIPLES --- */
+  .principles-slide {
+    gap: 48px;
+    align-items: flex-start;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .principles-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+  }
+
+  .principle {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 24px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .principle-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--red);
+    flex-shrink: 0;
+    width: 32px;
+  }
+
+  .principle-text {
+    font-size: 16px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .principle-text strong {
+    color: var(--text);
+  }
+
+  /* --- SLIDE 9: CLOSING --- */
+  .closing-slide {
+    text-align: center;
+    gap: 40px;
+  }
+
+  .closing-slide h2 {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+  }
+
+  .closing-slide h2 span {
+    background: linear-gradient(135deg, var(--red), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .closing-sub {
+    font-size: 20px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    max-width: 560px;
+  }
+
+  .closing-cta {
+    display: flex;
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .cta-btn {
+    padding: 14px 32px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.2s ease;
+  }
+
+  .cta-primary {
+    background: linear-gradient(135deg, var(--red), var(--accent));
+    color: white;
+    box-shadow: 0 0 40px var(--red-glow);
+  }
+
+  .cta-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 60px var(--red-glow);
+  }
+
+  .cta-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .cta-secondary:hover {
+    border-color: var(--text-dim);
+  }
+
+  /* --- NAV --- */
+  .nav {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 20px;
+    border-radius: 40px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    z-index: 100;
+    backdrop-filter: blur(20px);
+  }
+
+  .nav-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .nav-dot.active {
+    background: var(--red);
+    box-shadow: 0 0 12px var(--red-glow);
+    width: 24px;
+    border-radius: 4px;
+  }
+
+  .slide-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-left: 8px;
+  }
+
+  /* --- KEYBOARD HINT --- */
+  .key-hint {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    z-index: 100;
+  }
+
+  .key-hint kbd {
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 11px;
+  }
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1: TITLE -->
+<div class="slide title-slide active" data-slide="0">
+  <div class="logo-mark">O</div>
+  <h1>Operant</h1>
+  <p class="tagline">Call your AI. Describe what you want.<br><strong>It builds it.</strong></p>
+</div>
+
+<!-- SLIDE 2: PROBLEM -->
+<div class="slide problem-slide" data-slide="1">
+  <span class="section-label">The Problem</span>
+  <h2>AI coding agents still need<br>a human at the keyboard.</h2>
+  <div class="pain-points">
+    <div class="pain-point">
+      <span class="pain-icon">&#9654;</span>
+      <p><strong>Terminal babysitting</strong> &mdash; You prompt, wait, review, re-prompt. The loop never ends.</p>
+    </div>
+    <div class="pain-point">
+      <span class="pain-icon">&#9654;</span>
+      <p><strong>Blockers stall everything</strong> &mdash; Agent hits a wall, parks, and waits for you to notice.</p>
+    </div>
+    <div class="pain-point">
+      <span class="pain-icon">&#9654;</span>
+      <p><strong>No quality gate</strong> &mdash; Code ships without structured review. Bugs compound.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3: SOLUTION -->
+<div class="slide solution-slide" data-slide="2">
+  <span class="section-label">The Solution</span>
+  <div class="solution-core">
+    <h2>Voice-driven autonomous<br>development pipeline</h2>
+    <p class="solution-sub">Phone calls replace the terminal. You speak requirements, approve specs, resolve blockers &mdash; all by voice. The agent does the rest.</p>
+  </div>
+  <div class="call-demo">
+    <div class="phone-icon">&#9743;</div>
+    <div class="call-transcript">
+      <div class="speaker">YOU</div>
+      <div class="speech">"I need a dashboard that shows real-time<br>pipeline status with blocker alerts."</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4: PIPELINE -->
+<div class="slide pipeline-slide" data-slide="3">
+  <span class="section-label">Pipeline</span>
+  <h2>Four phases. Voice gates at every step.</h2>
+  <div class="pipeline">
+    <div class="phase">
+      <div class="phase-dot">&#9743;</div>
+      <div class="phase-label">Triage</div>
+      <div class="phase-desc">Call in. Describe what you need. Requirements captured.</div>
+    </div>
+    <div class="phase">
+      <div class="phase-dot">&#9998;</div>
+      <div class="phase-label">Spec</div>
+      <div class="phase-desc">Intent, HLD, ADR, Implementation Spec. Review call per artifact.</div>
+    </div>
+    <div class="phase">
+      <div class="phase-dot">&#9881;</div>
+      <div class="phase-label">Build</div>
+      <div class="phase-desc">3-agent methodology. Blockers trigger a call, not a stall.</div>
+    </div>
+    <div class="phase">
+      <div class="phase-dot">&#10003;</div>
+      <div class="phase-label">Audit</div>
+      <div class="phase-desc">Visual verification. Pass or revise. You confirm by voice.</div>
+    </div>
+  </div>
+  <div class="pipeline-note">Loops until you say "done" &mdash; never ships without your sign-off</div>
+</div>
+
+<!-- SLIDE 5: ARCHITECTURE -->
+<div class="slide arch-slide" data-slide="4">
+  <span class="section-label">Under the Hood</span>
+  <h2>Deterministic machine,<br>intelligent agents.</h2>
+  <div class="arch-grid">
+    <div class="arch-card">
+      <div class="arch-card-header">
+        <span class="arch-card-icon">&#9632;</span>
+        <h3>State Machine</h3>
+      </div>
+      <p>14 states, 21 transitions. Phase changes are <strong>hardcoded TypeScript</strong> &mdash; the LLM never decides when to move on.</p>
+    </div>
+    <div class="arch-card">
+      <div class="arch-card-header">
+        <span class="arch-card-icon">&#128193;</span>
+        <h3>File-Based State</h3>
+      </div>
+      <p>All state lives in <code>spec/</code> directories. Crash? Restart infers state from the filesystem. No database.</p>
+    </div>
+    <div class="arch-card">
+      <div class="arch-card-header">
+        <span class="arch-card-icon">&#127897;</span>
+        <h3>Voice Layer</h3>
+      </div>
+      <p>Retell.ai voice agent with dynamic <code>{{variables}}</code>. Each call mode (requirements, blocker, review) gets the right context.</p>
+    </div>
+    <div class="arch-card">
+      <div class="arch-card-header">
+        <span class="arch-card-icon">&#9889;</span>
+        <h3>Side Effects as Data</h3>
+      </div>
+      <p>FSM emits structured side-effect objects. The extension decides how to execute them. Clean separation. Fully testable.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6: THREE AGENTS -->
+<div class="slide dev-slide" data-slide="5">
+  <span class="section-label">Build Methodology</span>
+  <h2>Three agents. One feature.</h2>
+  <div class="agents-row">
+    <div class="agent-card">
+      <div class="agent-icon">&#128736;</div>
+      <h3>Maintainer</h3>
+      <p>Sets up infrastructure, scaffolding, and project structure before any code is written.</p>
+    </div>
+    <span class="arrow-between">&#10132;</span>
+    <div class="agent-card">
+      <div class="agent-icon">&#9998;</div>
+      <h3>Builder</h3>
+      <p>Implements the feature against the approved implementation spec. Focused execution.</p>
+    </div>
+    <span class="arrow-between">&#10132;</span>
+    <div class="agent-card">
+      <div class="agent-icon">&#128270;</div>
+      <h3>Police</h3>
+      <p>Verifies implementation correctness. Visual audit with browser-based verification.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7: MULTI-CHANNEL -->
+<div class="slide channel-slide" data-slide="6">
+  <span class="section-label">Channels</span>
+  <h2>Phone today. Glasses tomorrow.</h2>
+  <div class="channels">
+    <div class="channel-card">
+      <div class="channel-header">
+        <span class="channel-icon">&#128241;</span>
+        <h3>Phone</h3>
+      </div>
+      <span class="badge live">Live</span>
+      <div class="channel-stats">
+        <div class="stat-row">
+          <span class="stat-label">Provider</span>
+          <span class="stat-value">Retell.ai</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Latency</span>
+          <span class="stat-value">5&ndash;15s connect</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Interaction</span>
+          <span class="stat-value">Voice calls</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Best for</span>
+          <span class="stat-value">Deep reviews</span>
+        </div>
+      </div>
+    </div>
+    <div class="channel-card">
+      <div class="channel-header">
+        <span class="channel-icon">&#128083;</span>
+        <h3>Smart Glasses</h3>
+      </div>
+      <span class="badge next">Next</span>
+      <div class="channel-stats">
+        <div class="stat-row">
+          <span class="stat-label">Device</span>
+          <span class="stat-value">Even Realities G1</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Latency</span>
+          <span class="stat-value good">&lt;5s</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Interaction</span>
+          <span class="stat-value">Ambient HUD</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Best for</span>
+          <span class="stat-value">Status + quick input</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8: PRINCIPLES -->
+<div class="slide principles-slide" data-slide="7">
+  <span class="section-label">Design Principles</span>
+  <h2>What we believe.</h2>
+  <div class="principles-list">
+    <div class="principle">
+      <span class="principle-num">01</span>
+      <p class="principle-text"><strong>Hardcoded transitions.</strong> Phase changes are deterministic code, never LLM decisions.</p>
+    </div>
+    <div class="principle">
+      <span class="principle-num">02</span>
+      <p class="principle-text"><strong>Voice at every gate.</strong> Human reviews happen by phone, not by chat prompt.</p>
+    </div>
+    <div class="principle">
+      <span class="principle-num">03</span>
+      <p class="principle-text"><strong>File-based state.</strong> Filesystem is the source of truth. Crash-recoverable by design.</p>
+    </div>
+    <div class="principle">
+      <span class="principle-num">04</span>
+      <p class="principle-text"><strong>Revisions accumulate.</strong> Feedback stacks as context. The original spec is never overwritten.</p>
+    </div>
+    <div class="principle">
+      <span class="principle-num">05</span>
+      <p class="principle-text"><strong>Exit only on confirmation.</strong> The pipeline loops until you explicitly say "done."</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9: CLOSING -->
+<div class="slide closing-slide" data-slide="8">
+  <div class="logo-mark">O</div>
+  <h2>Stop typing.<br><span>Start talking.</span></h2>
+  <p class="closing-sub">Operant turns a phone call into shipped code &mdash; with structured specs, autonomous agents, and your voice as the only interface.</p>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav-dot active" data-nav="0"></div>
+  <div class="nav-dot" data-nav="1"></div>
+  <div class="nav-dot" data-nav="2"></div>
+  <div class="nav-dot" data-nav="3"></div>
+  <div class="nav-dot" data-nav="4"></div>
+  <div class="nav-dot" data-nav="5"></div>
+  <div class="nav-dot" data-nav="6"></div>
+  <div class="nav-dot" data-nav="7"></div>
+  <div class="nav-dot" data-nav="8"></div>
+  <span class="slide-counter">1 / 9</span>
+</div>
+
+<div class="key-hint"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> to navigate</div>
+
+<script>
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  const dots = document.querySelectorAll('.nav-dot');
+  const counter = document.querySelector('.slide-counter');
+  const total = slides.length;
+
+  function goTo(n) {
+    if (n < 0 || n >= total || n === current) return;
+    slides[current].classList.remove('active');
+    slides[current].classList.add('exit');
+    setTimeout(() => slides[current === n ? current : current].classList.remove('exit'), 500);
+
+    const prev = current;
+    current = n;
+
+    setTimeout(() => {
+      slides[prev].classList.remove('exit');
+    }, 500);
+
+    slides[current].classList.add('active');
+    dots.forEach(d => d.classList.remove('active'));
+    dots[current].classList.add('active');
+    counter.textContent = `${current + 1} / ${total}`;
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goTo(current + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
+  });
+
+  dots.forEach(dot => {
+    dot.addEventListener('click', () => goTo(parseInt(dot.dataset.nav)));
+  });
+</script>
+
+</body>
+</html>
